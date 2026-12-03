@@ -45,12 +45,13 @@
         offset (loop [indexes (range (dec count-color) -1 -1) p 0 s 0]
                  (if (empty? indexes) s
                      (let [i (first indexes)
-                           color (get colors i)]
+                           color (get colors i)
+                           ni (next indexes)]
                        (cond
-                         (not (contains? sc color)) (recur (next indexes) p s)
-                         (= color \r) (recur (next indexes) p (+ s 6))
-                         (< p i) (recur (next indexes) i (+ s (- i p)))
-                         :else (recur (next indexes) i (+ s (+ i (- count-color p))))))))]
+                         (not (contains? sc color)) (recur ni p s)
+                         (= color \r) (recur ni p (+ s 6))
+                         (< p i) (recur ni i (+ s (- i p)))
+                         :else (recur ni i (+ s i (- count-color p)))))))]
     (+ r offset)))
 
 (assert (= 32 (->> "rybryb"
