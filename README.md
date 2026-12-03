@@ -22,7 +22,6 @@
 > 
 > Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy Unrestricted
 >
-> clj -M:repl
 
 ```sh
 # Check for updates without changing dependencies.
