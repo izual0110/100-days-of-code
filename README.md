@@ -22,4 +22,12 @@
 > 
 > Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy Unrestricted
 >
-> clj -X:repl
+> clj -M:repl
+
+```sh
+# Check for updates without changing dependencies.
+clj -M:outdated
+
+# Apply updates without prompting.
+clj -M:outdated --upgrade --force
+```
