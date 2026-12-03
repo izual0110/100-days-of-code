@@ -7,11 +7,15 @@
               "-Dorg.slf4j.simpleLogger.showDateTime=true"]
    :main-opts ["-m" "antq.core"]}
 
-   :repl {:jvm-opts    ["-Xmx8g" "-Xms8g" "-XX:+UnlockDiagnosticVMOptions" "-XX:+DebugNonSafepoints" "-Djdk.attach.allowAttachSelf" "-XX:+EnableDynamicAgentLoading" "--enable-native-access=ALL-UNNAMED"]
-          :extra-paths ["src/repl" "test"]
-          :extra-deps {cider/cider-nrepl {:mvn/version "0.64.1"}
-                       nrepl/nrepl       {:mvn/version "1.8.0"}
-                       com.clojure-goes-fast/clj-async-profiler {:mvn/version "1.9.0"}
-                       org.clojure/tools.namespace {:mvn/version "1.5.1"}
-                       org.clojure/data.xml {:mvn/version "0.2.0-alpha11"}}
-          :main-opts  ["-m" "nrepl.cmdline" "--middleware" "[cider.nrepl/cider-middleware]" "-p" "5000" "-b" "0.0.0.0"]}}}
+   :repl
+    {:jvm-opts ["-Xmx8g"
+                "-Xms8g"
+                "-XX:+UnlockDiagnosticVMOptions"
+                "-XX:+DebugNonSafepoints"
+                "-Djdk.attach.allowAttachSelf"
+                "-XX:+EnableDynamicAgentLoading"]
+     :exec-fn repl/start
+     :extra-deps {cider/cider-nrepl {:mvn/version "0.64.1"}
+                  nrepl/nrepl       {:mvn/version "1.8.0"}
+                  com.clojure-goes-fast/clj-async-profiler {:mvn/version "1.9.0"}
+                  org.clojure/data.xml {:mvn/version "0.2.0-alpha11"}}}}}
