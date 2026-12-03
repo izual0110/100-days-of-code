@@ -14,7 +14,7 @@
   (loop [p 0 cs chars s 0]
     (if (empty? cs) 
       s
-      (let [index (.indexOf colors (int (first cs)))]
+      (let [index (.indexOf ^String colors (int (first cs)))]
         (recur index (next cs) (+ s (if (> index p) 
                                       (- index p)
                                       (+ index (- (count colors) p)))))))))
