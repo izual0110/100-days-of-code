@@ -37,22 +37,12 @@
 
 
 (defn calc2 [fr]
-  (let [count-color (count colors)
-        r (->> fr 
-               (map second)
-               (reduce (fn [acc n] (+ acc (* 6 (dec n)))) 0))
-        sc (set (map first fr))
-        offset (loop [indexes (range (dec count-color) -1 -1) p 0 s 0]
-                 (if (empty? indexes) s
-                     (let [i (first indexes)
-                           color (get colors i)
-                           ni (next indexes)]
-                       (cond
-                         (not (contains? sc color)) (recur ni p s)
-                         (= color \r) (recur ni p (+ s 6))
-                         (< p i) (recur ni i (+ s (- i p)))
-                         :else (recur ni i (+ s i (- count-color p)))))))]
-    (+ r offset)))
+  (let [n (reduce + (vals fr))
+        size (count colors)
+        min-index (or (->> (range 1 size)
+                           (filter #(contains? fr (get colors %))) 
+                           first) size)]
+    (+ (* size (dec n)) min-index)))
 
 (assert (= 32 (->> "rybryb"
                     vec
