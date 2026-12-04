@@ -10,11 +10,9 @@
   (->> (str/split (slurp "resources/aoc2026/3.txt") #"\n")
        (mapv vec)))
 
-test_grid
-grid
-
 (defn scount [g]
-  (let [lrows (count g)
+  (let [tree? (fn [i j] (= (get-in g [i j]) \#))
+        lrows (count g)
         lcolls (count (first g))
         tcount (for [i (range lrows)
                      j (range lcolls)]
@@ -22,10 +20,10 @@ grid
                    (if (or (> (+ i l) lrows)
                            (> (+ j l) lcolls))
                      s
-                     (let [p0 (= (get-in g [i j]) \#)
-                           p1 (= (get-in g [(+ i l) j]) \#)
-                           p2 (= (get-in g [i (+ j l)]) \#)
-                           p3 (= (get-in g [(+ i l) (+ j l)]) \#)]
+                     (let [p0 (tree? i j)
+                           p1 (tree? (+ i l) j)
+                           p2 (tree? i (+ j l))
+                           p3 (tree? (+ i l) (+ j l))]
                        (recur (inc l) (+ s (if (and p0 p1 p2 p3) 1 0)))))))]
     (apply + tcount)))
 
