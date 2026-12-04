@@ -13,19 +13,19 @@
 (defn scount [g]
   (let [tree? (fn [i j] (= (get-in g [i j]) \#))
         lrows (count g)
-        lcolls (count (first g))
-        tcount (for [i (range lrows)
-                     j (range lcolls)]
-                 (loop [l 1 s 0]
-                   (if (or (>= (+ i l) lrows)
-                           (>= (+ j l) lcolls))
-                     s
-                     (let [square? (and (tree? i j) 
-                                        (tree? (+ i l) j) 
-                                        (tree? i (+ j l)) 
-                                        (tree? (+ i l) (+ j l))) ]
-                       (recur (inc l) (+ s (if square? 1 0)))))))]
-    (apply + tcount)))
+        lcolls (count (first g))]
+    (apply + 
+     (for [i (range lrows)
+           j (range lcolls)]
+       (loop [l 1 s 0]
+         (if (or (>= (+ i l) lrows)
+                 (>= (+ j l) lcolls))
+           s
+           (let [square? (and (tree? i j)
+                              (tree? (+ i l) j)
+                              (tree? i (+ j l))
+                              (tree? (+ i l) (+ j l)))]
+             (recur (inc l) (if square? (inc s) s)))))))))
 
 
 (assert (= 30 (scount test_grid)))
