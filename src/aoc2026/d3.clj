@@ -17,16 +17,26 @@
         tcount (for [i (range lrows)
                      j (range lcolls)]
                  (loop [l 1 s 0]
-                   (if (or (> (+ i l) lrows)
-                           (> (+ j l) lcolls))
+                   (if (or (>= (+ i l) lrows)
+                           (>= (+ j l) lcolls))
                      s
-                     (let [p0 (tree? i j)
-                           p1 (tree? (+ i l) j)
-                           p2 (tree? i (+ j l))
-                           p3 (tree? (+ i l) (+ j l))]
-                       (recur (inc l) (+ s (if (and p0 p1 p2 p3) 1 0)))))))]
+                     (let [square? (and (tree? i j) 
+                                        (tree? (+ i l) j) 
+                                        (tree? i (+ j l)) 
+                                        (tree? (+ i l) (+ j l))) ]
+                       (recur (inc l) (+ s (if square? 1 0)))))))]
     (apply + tcount)))
 
 
 (assert (= 30 (scount test_grid)))
 (assert (= 398 (scount grid)))
+
+
+
+(do
+  (vec (for [i (range 10)] (time (scount grid))))
+  (println "start profiling")
+  (prof/start)
+  (time (scount grid))
+  (println (prof/stop))
+  (println "end profiling"))
