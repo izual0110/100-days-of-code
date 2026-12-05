@@ -46,7 +46,6 @@
        (apply +)))
 
 
-
 (assert (= 4268 (calc (vals test-ops))))
 (assert (= 23815 (calc (vals ops))))
 
@@ -55,47 +54,14 @@
   (->> (loop [c #{0} v #{0}]
          (if (empty? c)
            v
-           (let [values (for [t c
-                              o ops] (o t))
-                 new-c (->> values
+           (let [raw-v (for [t c
+                             o ops] (o t))
+                 filtered-v (->> raw-v
                             (filter #(< %1 10000))
                             set)
-                 new-c (difference new-c v)]
-             (recur new-c (into v new-c)))))
+                 uniq-v (difference filtered-v v)]
+             (recur uniq-v (into v uniq-v)))))
        (apply +)))
 
 (assert (= 35332647 (calc2 (vals test-ops))))
-
-(assert (= 35332647 (calc2 (vals ops))))
-
-(let [ops (vals test-ops)]
-  (apply + (loop [c #{0} v #{0}]
-             (if (empty? c)
-               v
-               (let [values (for [t c
-                                  o ops] (o t))
-                     new-c (->> values
-                                (filter #(< %1 10000))
-                                set)
-                     new-c (difference new-c v)]
-                 (recur new-c (into v new-c)))))))
-
-
-
-
-
-
-
-
-
-(let [ops (vals ops)]
-  (apply + (loop [c #{0} v #{0}]
-             (if (empty? c)
-               v
-               (let [values (for [t c
-                                  o ops] (o t))
-                     new-c (->> values
-                                (filter #(< %1 10000))
-                                set)
-                     new-c (difference new-c v)]
-                 (recur new-c (into v new-c)))))))
+(assert (= 38437889 (calc2 (vals ops))))
