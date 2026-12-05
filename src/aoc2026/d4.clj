@@ -5,6 +5,7 @@
 
 
 (def test_barcodes (str/split (slurp "resources/aoc2026/4t.txt") #"\n"))
+(def test_barcodes2 (str/split (slurp "resources/aoc2026/4t2.txt") #"\n"))
 (def barcodes (str/split (slurp "resources/aoc2026/4.txt") #"\n"))
 
 (defn validate [s] 
@@ -40,3 +41,12 @@
 (assert (= 8101 (->> barcodes
      (map calc-instructions)
      (apply +))))
+
+
+(assert (= 16 (->> test_barcodes2
+                   (apply str)
+                   calc-instructions)))
+
+(assert (= 1628 (->> barcodes
+                     (apply str)
+                     calc-instructions)))
