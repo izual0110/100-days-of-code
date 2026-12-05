@@ -7,16 +7,6 @@
 (def test_barcodes (str/split (slurp "resources/aoc2026/4t.txt") #"\n"))
 (def barcodes (str/split (slurp "resources/aoc2026/4.txt") #"\n"))
 
-(defn normalize [b]
-  (loop [i 0 r (vec b) v {}]
-    (let [c (get b i)]
-      (if (>= i (count r))
-        r
-        (cond
-          (= \? c) (recur (inc i) r v)
-          (contains? v c) (recur (inc i) (assoc r i (get v c)) v)
-          :else (recur (inc i) (assoc r i (count v)) (assoc v c (count v))))))))
-
 (defn validate [s] 
   (loop [w (vec s) i 0 pi 1]
     (cond 
@@ -29,51 +19,24 @@
            (= (get w i) \?)) (recur (assoc w i (get w i)) (inc i) pi)
       :else (recur (vec s) 1 (inc pi)))))
 
-(validate "?rv")
-
-(assoc (vec "abc") 0 \z)
-(normalize "g??ov?")
-(normalize "yr??yy?")
-
-(assoc [0 1 2] 1 6)
-
 (defn calc-instructions [b]
   (cond
     (re-matches #"\?+" b) 1
     (re-matches #"\?*[roygbv]\?*" b) 1
     :else (validate b)))
 
-(calc-instructions "??g?????")
-(calc-instructions "????")
-(calc-instructions "v?")
-(calc-instructions "b??????")
+(assert (= 1 (calc-instructions "??g?????")))
+(assert (= 1 (calc-instructions "????")))
+(assert (= 1 (calc-instructions "v?")))
+(assert (= 1 (calc-instructions "b??????")))
+(assert (= 2 (calc-instructions "?rv")))
 
 
-(calc-instructions "?rv")
+(assert (= 16 (->> test_barcodes
+                   (map calc-instructions)
+                   (apply +))))
 
-
-
-
-(->> test_barcodes
-      (map calc-instructions)
-     (apply +))
-
-;;(3 + 2 + 5 + 4 + 1 + 1)
 
 (assert (= 8101 (->> barcodes
      (map calc-instructions)
      (apply +))))
-
-(do
-  (vec (for [i (range 10)] (time (->> barcodes
-                                      (map calc-instructions)
-                                      (apply +)))))
-  (println "start profiling")
-  (prof/start)
-  (time (->> barcodes
-             (map calc-instructions)
-             (apply +)))
-  (println (prof/stop))
-  (println "end profiling"))
-
-(re-matches #"\?+" "a a ?")
