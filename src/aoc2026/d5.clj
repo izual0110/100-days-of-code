@@ -1,8 +1,7 @@
 (ns aoc2026.d5
   (:require [clojure.string :as str]
             [utils :as u]
-            [clj-async-profiler.core :as prof]
-            [clojure.set :refer [difference]]))
+            [clj-async-profiler.core :as prof]))
 
 
 (def test-ops {"9" (fn [x] (+ (* x 10) 9))
@@ -37,11 +36,10 @@
                             Long/parseLong))
           "/3" (fn [x] (long (/ x 3)))})
 
-(defn calc [ops] 
+(defn calc [ops]
   (->> (for [o1 ops
              o2 ops
-             o3 ops] (->> 0
-                          (o1) (o2) (o3)))
+             o3 ops] (->> 0 o1 o2 o3))
        set
        (apply +)))
 
@@ -54,13 +52,10 @@
   (->> (loop [c #{0} v #{0}]
          (if (empty? c)
            v
-           (let [raw-v (for [t c
-                             o ops] (o t))
-                 filtered-v (->> raw-v
-                            (filter #(< %1 10000))
-                            set)
-                 uniq-v (difference filtered-v v)]
-             (recur uniq-v (into v uniq-v)))))
+           (let [new-c (->> (for [t c
+                                  o ops] (o t))
+                            (into #{} (comp (filter #(< % 10000)) (remove v))))]
+             (recur new-c (into v new-c)))))
        (apply +)))
 
 (assert (= 35332647 (calc2 (vals test-ops))))
