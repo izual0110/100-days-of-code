@@ -46,30 +46,36 @@
                      calc
                      first)))
 
-(defn find-distance [graph start x]
+(defn find-distances [graph start]
   (loop [c [start] d {start 0}]
     (if (empty? c)
-      nil
-      (let [f (first c)]
-        (if (= f x)
-          (get d f)
-          (let [neighbors (->> (get graph f)
-                                (filter #(not (contains? d %)))) 
-                distance (inc (get d f))]
-            (recur (concat (next c) neighbors) (reduce #(assoc %1 %2 distance)
-                                                             d
-                                                             neighbors))))))))
+      d
+      (let [f (first c)
+            neighbors (->> (get graph f)
+                           (remove #(contains? d %)))
+            distance (inc (get d f))]
+        (recur (concat (next c) neighbors) 
+               (reduce #(assoc %1 %2 distance) d neighbors))))))
 
+(defn coords [da db l]
+  (let [y (/ (- (+ da db) l) 2)
+        x (- da y)]
+    [x y]))
 
 (defn find-light [g]
   (let [[n1 n2 n3 _] (->> g
-                           (filter #(= (->> %1 second count) 2))
-                           (map first))
-        d1 (find-distance g n1 n2)
-        d2 (find-distance g n1 n3)] 
-    (if (> d1 d2) 
-      n3
-      n2)))
+                          (filter #(= (->> %1 second count) 2))
+                          (map first))
+        distances (find-distances g n1)
+        near-corner (if (> (get distances n2) (get distances n3)) n3 n2)
+        da (find-distances g n1)
+        db (find-distances g near-corner)
+        l (get da near-corner)]
+    (into {}
+          (for [k (keys g)]
+            [k (coords (get da k)
+                       (get db k)
+                       l)]))))
       
 
 (->> test-instructions
