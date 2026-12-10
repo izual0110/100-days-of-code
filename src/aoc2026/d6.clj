@@ -25,7 +25,7 @@
 
 (defn calc [g]
   (loop [g g]
-    (if (= 1 (count g)) 
+    (if (= 1 (count g))
       (first g)
       (let [nodes-to-remove (filter #(<= (->> %1 second count) 3) g)
             new-g (apply dissoc g (keys nodes-to-remove))
@@ -45,3 +45,34 @@
                      (apply merge-with into)
                      calc
                      first)))
+
+(defn find-distance [graph start x]
+  (loop [c [start] d {start 0}]
+    (if (empty? c)
+      nil
+      (let [f (first c)]
+        (if (= f x)
+          (get d f)
+          (let [neighbors (->> (get graph f)
+                                (filter #(not (contains? d %)))) 
+                distance (inc (get d f))]
+            (recur (concat (next c) neighbors) (reduce #(assoc %1 %2 distance)
+                                                             d
+                                                             neighbors))))))))
+
+
+(defn find-light [g]
+  (let [[n1 n2 n3 _] (->> g
+                           (filter #(= (->> %1 second count) 2))
+                           (map first))
+        d1 (find-distance g n1 n2)
+        d2 (find-distance g n1 n3)] 
+    (if (> d1 d2) 
+      n3
+      n2)))
+      
+
+(->> test-instructions
+     (map parse-instruction)
+     (apply merge-with into)
+     find-light)
