@@ -1,16 +1,10 @@
 (ns aoc2026.d6
-  (:require [clojure.string :as str]
-            [utils :as u]
-            [clj-async-profiler.core :as prof]))
-
-
-(def test-instructions (str/split (slurp "resources/aoc2026/6t.txt") #"\n"))
-(def instructions (str/split (slurp "resources/aoc2026/6.txt") #"\n"))
+  (:require [clojure.string :as str]))
 
 (defn parse-instruction [s]
   (let [[f o] (str/split s #"-")
-                f (Long/parseLong f)
-        o (->> (str/split o #",")
+        f (Long/parseLong f)
+        o (->> (str/split o #",") 
                (map Long/parseLong))]
     (reduce (fn [acc v]
               (-> acc
@@ -18,67 +12,69 @@
                   (update v (fnil conj #{}) f)))
             {} o)))
 
-(defn remove-from-g [graph keys value]
-  (reduce (fn [acc v] (if (contains? acc v)
-                        (update acc v disj value)
-                        acc)) graph keys))
+(defn- read-graph [path]
+  (->> (str/split-lines (slurp path))
+       (map parse-instruction)
+       (apply merge-with into)))
+
+(def test-graph (read-graph "resources/aoc2026/6t.txt"))
+(def graph (read-graph "resources/aoc2026/6.txt"))
 
 (defn calc [g]
-  (loop [g g]
-    (if (= 1 (count g))
-      (first g)
-      (let [nodes-to-remove (filter #(<= (->> %1 second count) 3) g)
-            new-g (apply dissoc g (keys nodes-to-remove))
-            new-g (reduce (fn [acc [k v]] (remove-from-g acc v k)) new-g nodes-to-remove)]
-        (recur new-g)))))
+  (if (= 1 (count g))
+    (first g)
+    (let [inside? #(> (count (g %)) 3)]
+      (recur (into {} (for [[id neighbors] g :when (inside? id)]
+                       [id (into #{} (filter inside?) neighbors)]))))))
 
 (assert (= {312 #{361 502 1088 1361}, 361 #{312}, 502 #{312}, 1088 #{312}, 1361 #{312}} (parse-instruction "312-502,1088,361,1361")))
 
-(assert (= 6 (->> test-instructions
-                  (map parse-instruction)
-                  (apply merge-with into)
-                  calc
-                  first)))
+(assert (= 6 (first (calc test-graph))))
+(assert (= 1555 (first (calc graph))))
 
-(assert (= 1555 (->> instructions
-                     (map parse-instruction)
-                     (apply merge-with into)
-                     calc
-                     first)))
+(defn find-distances [g start]
+  (loop [layer #{start} distance 0 distances {}]
+    (if (empty? layer)
+      distances
+      (let [distances (reduce #(assoc %1 %2 distance) distances layer)
+            next-layer (into #{} (comp (mapcat g) (remove distances)) layer)]
+        (recur next-layer (inc distance) distances)))))
 
-(defn find-distances [graph start]
-  (loop [c [start] d {start 0}]
-    (if (empty? c)
-      d
-      (let [f (first c)
-            neighbors (->> (get graph f)
-                           (remove #(contains? d %)))
-            distance (inc (get d f))]
-        (recur (concat (next c) neighbors) 
-               (reduce #(assoc %1 %2 distance) d neighbors))))))
+(defn coords [da db width]
+  ;; From [0 0] and [width 0]: da = x + y, db = width - x + y.
+  (let [y (/ (- (+ da db) width) 2)]
+    [(- da y) y]))
 
-(defn coords [da db l]
-  (let [y (/ (- (+ da db) l) 2)
-        x (- da y)]
-    [x y]))
+(defn grid-positions [g]
+  (let [[a & other-corners] (filter #(= 2 (count (g %))) (keys g))
+        da (find-distances g a)
+        b (apply min-key da other-corners)
+        db (find-distances g b)
+        width (da b)]
+    (into {} (for [[id distance] da]
+               [id (coords distance (db id) width)]))))
 
-(defn find-light [g]
-  (let [[n1 n2 n3 _] (->> g
-                          (filter #(= (->> %1 second count) 2))
-                          (map first))
-        distances (find-distances g n1)
-        near-corner (if (> (get distances n2) (get distances n3)) n3 n2)
-        da (find-distances g n1)
-        db (find-distances g near-corner)
-        l (get da near-corner)]
-    (into {}
-          (for [k (keys g)]
-            [k (coords (get da k)
-                       (get db k)
-                       l)]))))
-      
+(def orientations
+  (for [axis-order [identity reverse]
+        sx [1 -1]
+        sy [1 -1]]
+    #(mapv * [sx sy] (axis-order %))))
 
-(->> test-instructions
-     (map parse-instruction)
-     (apply merge-with into)
-     find-light)
+(defn orient [points targets]
+  (let [[anchor-id anchor] (first targets)]
+    (some (fn [rotate]
+            (let [offset (mapv - anchor (rotate (points anchor-id)))
+                  transform #(mapv + offset (rotate %))]
+              (when (every? (fn [[id target]] (= target (transform (points id))))
+                            targets)
+                (update-vals points transform))))
+          orientations)))
+
+(defn calc2 [g targets id]
+  (-> g 
+      grid-positions 
+      (orient targets) 
+      (get id)))
+
+(assert (= [12 22] (calc2 test-graph {1 [11 20], 2 [10 22], 3 [12 20]} 7)))
+(assert (= [30 50] (calc2 graph {1 [47 30], 2 [29 59], 3 [56 35]} 2026)))
