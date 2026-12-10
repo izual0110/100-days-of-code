@@ -52,3 +52,7 @@
 
 (assert (= `((1 2) (1 3) (2 3)) (combinations 2 [1 2 3])))
 (assert (= `((1) (2) (3) (1 2) (1 3) (2 3) (1 2 3)) (full-combinations [1 2 3])))
+
+(defn to-long [^String s] (Long/parseLong s))
+
+(assert (= 5 (to-long "5")))
