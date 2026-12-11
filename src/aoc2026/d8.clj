@@ -3,7 +3,6 @@
             [utils :as u :refer [to-long]]
             [clj-async-profiler.core :as prof]))
 
-;;(\w+) is at (\d+),(\d+)
 (defn parse [s] (let [[_ seed ps pl] (re-matches #"Seed: (\w+)\nPassword start: (\d+)\nPassword length: (\d+)" s)]
                   [seed (dec (to-long ps)) (to-long pl)]))
 
@@ -50,6 +49,6 @@
                            (apply str))))
 
 (assert (= "cgfkspthcgffhscg" (->> password
-                           lookup-pswd2
-                           (apply str))))
+                                   lookup-pswd2
+                                   (apply str))))
 
