@@ -1,14 +1,14 @@
 (ns  aoc2024.d16
-  (:require [clojure.string :as str]
-            [clj-async-profiler.core :as prof])
-   (:use     [utils]))
+  (:require [clj-async-profiler.core :as prof]
+            [clojure.string :as str]
+            [utils :as u]))
 
 
 (def test-maze (str/split (slurp "resources/aoc2024/d16_t") #"\n"))
 (def test-maze2 (str/split (slurp "resources/aoc2024/d16_t2") #"\n"))
 (def maze (str/split (slurp "resources/aoc2024/d16_1") #"\n"))
 
-(utils/find-start [[1 2 3 4]] 4)
+(u/find-start [[1 2 3 4]] 4)
 
 (defn direction [d]
   (case d
@@ -42,8 +42,8 @@
                :when (check i' j' r' d)] [i' j' d r']))))
 
 (defn dijkstra [m]
-  (let [[si sj] (utils/find-start m \S)
-        [ei ej] (utils/find-start m \E)]
+  (let [[si sj] (u/find-start m \S)
+        [ei ej] (u/find-start m \E)]
     (loop [points #{[si sj \< 0]} v {}]
       (if (empty? points)
         (apply min (for [i [\^ \< \> \v]
@@ -69,8 +69,8 @@
   dijkstra)))
 
 (defn dijkstra2 [m]
-  (let [[si sj] (utils/find-start m \S)
-        [ei ej] (utils/find-start m \E)]
+  (let [[si sj] (u/find-start m \S)
+        [ei ej] (u/find-start m \E)]
     (loop [points #{[si sj \< 0]} v {}]
       (if (empty? points)
         [m v]
@@ -90,7 +90,7 @@
       :else (recur (next d) m r))))
 
 (defn analyze [[m v]]
-  (let [[ei ej] (utils/find-start m \E)
+  (let [[ei ej] (u/find-start m \E)
         neighbours (fn [i j d] (loop [p [[-1 0 \<][1 0 \<][0 1 \<][0 -1 \<]
                                        [-1 0 \>][1 0 \>][0 1 \>][0 -1 \>]
                                        [-1 0 \^][1 0 \^][0 1 \^][0 -1 \^]
@@ -138,16 +138,17 @@
   count)))
 
 
-(do
-  (println "start profiling")
-  (prof/start)
-  (->> maze
-  (mapv vec)
-  dijkstra2
-  analyze
-  (map (fn [x] [(first x) (second x)]))
-  set
-  count)
-  (println (prof/stop))
-  (println "end profiling"))
+(comment
+  (do
+    (println "start profiling")
+    (prof/start)
+    (->> maze
+         (mapv vec)
+         dijkstra2
+         analyze
+         (map (fn [x] [(first x) (second x)]))
+         set
+         count)
+    (println (prof/stop))
+    (println "end profiling")))
 

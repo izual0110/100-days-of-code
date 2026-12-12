@@ -82,9 +82,10 @@
 (assert (= 1117 (time (part2-parallel-with-chanks input-from-file))))
 
 
-(do
-  (println "start profiling")
-  (prof/start)
-  (time (part2-parallel input-from-file))
-  (println (prof/stop))
-  (println "end profiling"))
+(comment
+  (do
+    (println "start profiling")
+    (prof/start)
+    (time (part2-parallel input-from-file))
+    (println (prof/stop))
+    (println "end profiling")))

@@ -84,14 +84,15 @@
   (str/join ","))))
 
 
-(do
-  (println "start profiling")
-  (prof/start)
-  (time (->> corrupted-bytes
-  (mapv parse-byte)
-  (bruteforce 1024 71)))
-  (println (prof/stop))
-  (println "end profiling"))
+(comment
+  (do
+    (println "start profiling")
+    (prof/start)
+    (time (->> corrupted-bytes
+               (mapv parse-byte)
+               (bruteforce 1024 71)))
+    (println (prof/stop))
+    (println "end profiling")))
 
 
 "Elapsed time: 172684.210037 msecs"

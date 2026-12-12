@@ -78,14 +78,16 @@
                            calc))))
 
 
-(do
-  (vec (for [i (range 10)] (time (->> grid
-                                      (mapv vec)
-                                      calc))))
-  (println "start profiling")
-  (prof/start)
-  (time (->> grid
-             (mapv vec)
-             calc))
-  (println (prof/stop))
-  (println "end profiling"))
+(comment
+  (do
+    (vec (for [i (range 10)]
+           (time (->> grid
+                      (mapv vec)
+                      calc))))
+    (println "start profiling")
+    (prof/start)
+    (time (->> grid
+               (mapv vec)
+               calc))
+    (println (prof/stop))
+    (println "end profiling")))

@@ -165,9 +165,10 @@
 
 
 
-(do
-  (println "start profiling")
-  (prof/start)
-  (part2 input-from-file)
-  (println (prof/stop))
-  (println "end profiling"))
+(comment
+  (do
+    (println "start profiling")
+    (prof/start)
+    (part2 input-from-file)
+    (println (prof/stop))
+    (println "end profiling")))

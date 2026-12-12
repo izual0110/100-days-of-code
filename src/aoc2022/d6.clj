@@ -41,10 +41,11 @@
 (time (optimized-find-marker input 4))
 (time (find-marker input 4))
 
-(do
-  (vec (for [i (range 1000)] (optimized-find-marker input 4)))
-  (println "start profiling")
-  (prof/start)
-  (optimized-find-marker input 4)
-  (println (prof/stop))
-  (println "end profiling"))
+(comment
+  (do
+    (vec (for [i (range 1000)] (optimized-find-marker input 4)))
+    (println "start profiling")
+    (prof/start)
+    (optimized-find-marker input 4)
+    (println (prof/stop))
+    (println "end profiling")))

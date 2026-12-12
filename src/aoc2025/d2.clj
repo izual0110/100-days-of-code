@@ -70,18 +70,20 @@
 ; "Elapsed time: 1357.628669 msecs"
 ; "Elapsed time: 461.9015 msecs"
 
-(do
-  (vec (for [i (range 10)] (time (->> ids
-                                      (mapv parse)
-                                      (pmap check-ids2)
-                                      (apply +)))))
-  (println "start profiling")
-  (prof/start)
-  (time (->> ids
-             (pmap parse)
-             (pmap check-ids2)
-             (apply +)))
-  (println (prof/stop))
-  (println "end profiling"))
+(comment
+  (do
+    (vec (for [i (range 10)]
+           (time (->> ids
+                      (mapv parse)
+                      (pmap check-ids2)
+                      (apply +)))))
+    (println "start profiling")
+    (prof/start)
+    (time (->> ids
+               (pmap parse)
+               (pmap check-ids2)
+               (apply +)))
+    (println (prof/stop))
+    (println "end profiling")))
 
 (set! *warn-on-reflection* true)

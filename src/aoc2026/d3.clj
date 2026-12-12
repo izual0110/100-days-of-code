@@ -39,13 +39,14 @@
 
 
 
-(do
-  (vec (for [i (range 100)] (time (scount grid))))
-  (println "start profiling")
-  (prof/start)
-  (time (scount grid))
-  (println (prof/stop))
-  (println "end profiling"))
+(comment
+  (do
+    (vec (for [i (range 100)] (time (scount grid))))
+    (println "start profiling")
+    (prof/start)
+    (time (scount grid))
+    (println (prof/stop))
+    (println "end profiling")))
 
 
 
@@ -72,10 +73,11 @@
 (assert (= 2076 (scount-part2 grid)))
 
 
-(do
-  (vec (for [i (range 10)] (time (scount-part2 grid))))
-  (println "start profiling")
-  (prof/start)
-  (time (scount-part2 grid))
-  (println (prof/stop))
-  (println "end profiling"))
+(comment
+  (do
+    (vec (for [i (range 10)] (time (scount-part2 grid))))
+    (println "start profiling")
+    (prof/start)
+    (time (scount-part2 grid))
+    (println (prof/stop))
+    (println "end profiling")))
