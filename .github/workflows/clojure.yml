@@ -1,0 +1,22 @@
+name: Clojure files
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build runner
+        run: docker build -f Dockerfile -t clojure-ci .
+      - name: Run and time each file
+        run: |
+          docker run --rm --init --network=none --read-only \
+            --tmpfs /tmp:rw,nosuid,nodev,size=64m --cap-drop=ALL \
+            --security-opt=no-new-privileges --cpus=2 --memory=1g --pids-limit=128 clojure-ci
