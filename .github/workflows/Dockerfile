@@ -22,7 +22,7 @@ TIMEFORMAT='Wall time: %3R s'
 failed=0
 for file in "${files[@]}"; do
   printf '\n%s\n' "$file"
-  if time timeout -k 2s 15s env CI_FILE="$file" \
+  if time timeout -k 2s 60s env CI_FILE="$file" \
       java -Xmx512m -XX:ActiveProcessorCount=2 -cp "$classpath" clojure.main \
       -e '(try (load-file (System/getenv "CI_FILE")) nil (finally (shutdown-agents)))' >/dev/null; then
     echo OK

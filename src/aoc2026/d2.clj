@@ -4,14 +4,14 @@
             [clj-async-profiler.core :as prof]))
 
 
-(def chars (slurp "resources/aoc2026/2.txt"))
+(def string (slurp "resources/aoc2026/2.txt"))
 
 (def colors "roygbv")
 
 (.indexOf "roygbv" (int \r))
 
-(defn calc [chars]
-  (loop [p 0 cs chars s 0]
+(defn calc [string]
+  (loop [p 0 cs string s 0]
     (if (empty? cs) 
       s
       (let [index (.indexOf ^String colors (int (first cs)))]
@@ -31,7 +31,7 @@
                    vec
                    calc)))
 
-(assert (= 3660 (->> chars
+(assert (= 3660 (->> string
                    vec
                    calc)))
 
@@ -54,7 +54,7 @@
                     frequencies
                     calc2)))
 
-(assert (= 6067 (->> chars
+(assert (= 6067 (->> string
                      vec
                      frequencies
                      calc2)))

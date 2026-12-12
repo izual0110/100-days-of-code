@@ -9,8 +9,6 @@
        (mapv #(str/split % #""))
        (mapv #(mapv (fn [x] (Integer/parseInt x)) %))))
 
-input-from-file-test
-
 (def input-from-file
   (->> (slurp "resources/aoc2021/day15_1")
        (str/split-lines)

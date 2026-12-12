@@ -32,7 +32,6 @@
                 false)))))
 
 (assert (check-arrangement (vec ".#...#....###.") [1 1 3]))
-;[. # . . . # . . . . # # # .]
 
 (defn check-with-permutation [[p n]]
   (loop [p [p] c 0]
@@ -44,25 +43,25 @@
           (recur (next p) (if (check-arrangement f n) (inc c) c))
           (recur (conj (next p) (assoc f i \.) (assoc f i \#)) c))))))
 
-(->> arrangements-t
-  (map parse-arrangement)
-  (map check-with-permutation)
-  ; (apply +)
-  )
-
-(->> arrangements
-  (map parse-arrangement)
-  (pmap check-with-permutation)
-  (apply +))
-
-(->> arrangements
-  (map parse-arrangement)
-  (map first)
-  (map count)
-  frequencies
-  ; (map check-with-permutation)
-  ; (apply +)
-  )
+(comment (->> arrangements-t
+              (map parse-arrangement)
+              (map check-with-permutation)
+           ; (apply +)
+              )
+         
+         (->> arrangements
+              (map parse-arrangement)
+              (pmap check-with-permutation)
+              (apply +))
+         
+         (->> arrangements
+              (map parse-arrangement)
+              (map first)
+              (map count)
+              frequencies
+           ; (map check-with-permutation)
+           ; (apply +)
+              ))
 
 
 (assert (= 21 (->> arrangements-t
@@ -85,7 +84,3 @@
     (map parse-arrangement-v2)
     (pmap check-with-permutation)
     (apply +)))
-
-;; ???.###????.###????.###????.###????.### 1,1,3,1,1,3,1,1,3,1,1,3,1,1,3
-[[\? \? \? \. \# \# \# \? \? \? \. \# \# \# \? \? \? \. \# \# \# \? \? \? \. \# \# \# \? \? \? \. \# \# \#]
- [1 1 3 1 1 3 1 1 3 1 1 3 1 1 3]]
