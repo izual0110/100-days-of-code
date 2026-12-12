@@ -14,7 +14,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Build runner
-        run: docker build -f Dockerfile -t clojure-ci .
+        run: docker build -f .github/workflows/Dockerfile -t clojure-ci .
       - name: Run and time each file
         run: |
           docker run --rm --init --network=none --read-only \
