@@ -16,11 +16,6 @@
        (flatten)
        (mapv #(Integer/parseInt %))))
 
-(assert (= [3 4 3 1 2] input-from-file-test))
-
-(count (sort input-from-file))
-
-
 (defn part1
   ([input] (let [median (get (vec (sort input))  (/ (count input) 2))]
              (apply + (map #(Math/abs (- median %)) input)))))
@@ -34,11 +29,9 @@
 
 (assert (= 10 (calc-step 4)))
 
-(defn part2
-  ([input] (let [max-input (apply max input)
-                 min-input (apply min input)]
-             (apply min (for [i (range min-input max-input)] (apply + (map #(calc-step (Math/abs (- i %))) input))))
-             )))
+(defn part2 [input] (let [max-input (apply max input)
+                          min-input (apply min input)]
+                      (apply min (for [i (range min-input max-input)] (apply + (map #(calc-step (Math/abs (- i %))) input))))))
 
 
 (assert (= 168 (part2 input-from-file-test)))

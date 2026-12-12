@@ -54,5 +54,3 @@
 (dive (take-nth 5 input-from-file))
 
 (+ 269 260 263)
-
-(nth (rest []) 0)
