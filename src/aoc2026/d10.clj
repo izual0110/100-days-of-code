@@ -43,44 +43,56 @@
 
 
 (defn find-paths-v2 [p]
-  (println "find-paths-v2")
-  (let [find-neighbours (fn [g points f]
-                        (vec (for [[ox oy] u/directions]
-                               (set (for [[x y] points
-                                          :let [x' (+ x ox)
-                                                y' (+ y oy)
-                                                c (get-in g [x' y'])]]
-                                      (if (contains? f c)
-                                        [x' y']
-                                        [x y]))))))]
-    (println "s: " (u/find-all p \S))
-    (loop [q (into clojure.lang.PersistentQueue/EMPTY [(u/find-all p \@)]) d {}]
-      ;;(println "d:" (count d))
-      ;;(when (= (mod (count d) 1000) 0) (println "d:" d))
-      (if (empty? q)
-        (->> (u/find-all p \S)
-             (get d))
-        (let [f (first q)
-              n (find-neighbours p f #{\. \S \@})
-              min-n (->> n
-                         (map #(get d %))
-                         (filter #(some? %))
-                         (reduce (fn
-                                   ([] 0)
-                                   ([acc x] (min acc x)))))
+  (let [start (u/find-all p \@)
+        finish (u/find-all p \S)
+        find-values #{\. \S \@}
+        find-neighbours (fn [g points]
+                          (for [[ox oy] u/directions]
+                            (set (for [[x y] points
+                                       :let [x' (+ x ox)
+                                             y' (+ y oy)
+                                             c (get-in g [x' y'])]]
+                                   (if (contains? find-values c)
+                                     [x' y']
+                                     [x y])))))]
+    (loop [q (into clojure.lang.PersistentQueue/EMPTY [start]) d {start 0}]
+      (if (or (contains? d finish) (empty? q))
+        (get d finish)
+        (let [f (peek q)
+              n (find-neighbours p f)
+              current-step (inc (get d f))
               n (remove #(contains? d %) n)]
-          ;;(println "next n:" n)
-          (recur (apply conj (pop q) n) (assoc d f (inc min-n))))))))
+          (recur (into (pop q) n) (reduce (fn [acc x] (assoc acc x current-step)) d n)))))))
 
 
 
-(->> test-regions
+(assert (= [21 16 34] (->> test-regions
+                           (map parse)
+                           (pmap find-paths-v2))))
+
+
+(->> regions
      (map parse)
-     ;;first 
-     ;;find-paths-v2
-     (map find-paths-v2)
-     
-     )
+     first 
+     find-paths-v2)
+
+(comment 
+  (do
+    (println "start profiling")
+    (prof/start)
+    (time (->> regions
+               (map parse)
+               first
+               find-paths-v2))
+    (println (prof/stop))
+    (println "end profiling"))
+  )
+
+
+;; (assert (= 123 (->> regions
+;;                 (map parse)
+;;                 (map find-paths-v2)
+;;                 (apply *))))
 
 
 (+ 1 1)
