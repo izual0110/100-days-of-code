@@ -56,3 +56,15 @@
 (defn to-long [^String s] (Long/parseLong s))
 
 (assert (= 5 (to-long "5")))
+
+
+(def directions [[0 -1] [0 1] [-1 0] [1 0]])
+
+(defn find-neighbours [g [x y] f]
+  (vec (for [[ox oy] directions
+             :let [x' (+ x ox)
+                   y' (+ y oy)
+                   c (get-in g [x' y'])]
+             :when (contains? f c)] [x' y'])))
+
+(assert (= [[1 0] [1 2] [0 1] [2 1]]  (find-neighbours [[1 1 1] [1 5 1] [1 2 1]] [1 1] #{1 2})))

@@ -32,10 +32,10 @@
             (.exists (clojure.java.io/file resource-path)))
       (println (str "Day " d " already exists, aborting."))
       (do
-        (spit file-path (format "(ns aoc%s.d%s\n  (:require [clojure.string :as str]\n            [utils :as u]\n            [clj-async-profiler.core :as prof]))\n" year d))
+        (spit file-path (format "(ns aoc%s.d%s\n  (:require [clojure.string :as str]\n            [utils :as u :refer [to-long]]\n            [clj-async-profiler.core :as prof]))\n" year d))
         (spit resource-path "")
         (println (str "Created " file-path))
         (println (str "Created " resource-path))))
     (require ns-name)))
 
-(comment (init-day 3))
+(comment (init-day 10))
