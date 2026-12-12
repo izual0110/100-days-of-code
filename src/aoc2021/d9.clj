@@ -15,7 +15,7 @@
        (mapv #(str/split % #""))
        (mapv #(mapv (fn [x] (Long/parseLong x)) %))))
 
-(assert (= 2147483647 (get [] [0 0 0] max-number)))
+(assert (= Long/MAX_VALUE (get [] [0 0 0] max-number)))
 
 (defn get-neighbour-values [input [i j]]
   [(get-in input [(dec i) j] max-number)

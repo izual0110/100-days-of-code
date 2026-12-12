@@ -128,5 +128,5 @@
                        parse-almanac-v2
                        processing-v2
                        flatten
-                       (apply min))
+                       (apply min))))
 

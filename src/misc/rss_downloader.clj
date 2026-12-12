@@ -8,8 +8,6 @@
            java.nio.ByteBuffer))
 
 
-(def document (xml/parse-str (slurp "resources/rss/serial-killers.xml")))
-
 (defn parse-item [i]
   (let [name (->> i
                   :content
@@ -49,7 +47,7 @@
     (with-open [wrtr (io/writer "tmp/hashes.txt" :append true)]
       (.write wrtr (str file-path " " (.toString checksum 16) "\n")))))
 
-(comment (->> document
+(comment (->> (xml/parse-str (slurp "resources/rss/serial-killers.xml"))
               :content
               first
               :content

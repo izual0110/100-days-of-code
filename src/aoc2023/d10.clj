@@ -141,25 +141,25 @@
 ;         (find-o a [j i :default]) (recur j (inc i) (assoc-in a [j i] -1))
 ;         :else (recur j (inc i) a)))))
 
-(->> tiles-t3
-  parse-array
-  find-loop
-  mark-o
-  ; flatten
-  ; (filter some?)
-  ; (apply max)
-  )
+(comment
+  (->> tiles-t3
+    parse-array
+    find-loop
+    mark-o
+    ; flatten
+    ; (filter some?)
+    ; (apply max)
+    )
 
-
-(->> tiles
-  parse-array
-  find-loop
-  mark-o
-  ; flatten
-  ; (filter some?)
-  ; (apply max)
-  println
-  )
+  (->> tiles
+    parse-array
+    find-loop
+    mark-o
+    ; flatten
+    ; (filter some?)
+    ; (apply max)
+    println
+    ))
 
 (defn find-loop-v2 [a]
   (let [size-a (count a)

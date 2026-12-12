@@ -1,5 +1,6 @@
 (ns aoc2022.d9
-  (:require 
+  (:require
+    [clojure.set]
     [clojure.string :as str]
     [clj-async-profiler.core :as prof]))
 

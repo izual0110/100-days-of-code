@@ -23,7 +23,6 @@
                        \0 [3 1] \A [3 2]})
 
 (count nkeypad)
-(count dkeypad)
 
 
 ;     +---+---+
@@ -34,6 +33,7 @@
 (def dkeypad {             \^ [0 1] \A [0 2]
                   \< [1 0] \v [1 1] \> [1 2]})
 
+(count dkeypad)
 
 (defn parse-target [x]
   (let [[_ n] (re-matches #"(\d*)A" x)]

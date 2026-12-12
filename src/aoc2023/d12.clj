@@ -31,7 +31,7 @@
                 (recur (nthrest p c) (next n))
                 false)))))
 
-(check-arrangement (vec ".#...#....###."))
+(assert (check-arrangement (vec ".#...#....###.") [1 1 3]))
 ;[. # . . . # . . . . # # # .]
 
 (defn check-with-permutation [[p n]]
@@ -65,10 +65,10 @@
   )
 
 
-(->> arrangements-t
-  (map parse-arrangement)
-  (map check-with-permutation)
-  (apply +))
+(assert (= 21 (->> arrangements-t
+                (map parse-arrangement)
+                (map check-with-permutation)
+                (apply +))))
 
 
 (defn parse-arrangement-v2 [c] 
@@ -80,12 +80,12 @@
 (parse-arrangement "???.### 1,1,3")
 (parse-arrangement-v2 "???.### 1,1,3")
 
-(->> arrangements-t
-  (map parse-arrangement-v2)
-  (pmap check-with-permutation)
-  (apply +)
-  )
+(comment
+  (->> arrangements-t
+    (map parse-arrangement-v2)
+    (pmap check-with-permutation)
+    (apply +)))
 
-???.###????.###????.###????.###????.### 1,1,3,1,1,3,1,1,3,1,1,3,1,1,3
+;; ???.###????.###????.###????.###????.### 1,1,3,1,1,3,1,1,3,1,1,3,1,1,3
 [[\? \? \? \. \# \# \# \? \? \? \. \# \# \# \? \? \? \. \# \# \# \? \? \? \. \# \# \# \? \? \? \. \# \# \#]
  [1 1 3 1 1 3 1 1 3 1 1 3 1 1 3]]

@@ -17,7 +17,7 @@
 (utopianTree [0 1 4])
 
 (assert (= [1 2 7] (utopianTree [0 1 4])))
-(assert (= [1 2] (utopianTree [0 1 4])))
+(assert (= [1 2] (utopianTree [0 1])))
 
 
 ;Angry Professor
