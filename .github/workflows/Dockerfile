@@ -13,10 +13,13 @@ COPY <<'CLOJURE' /opt/run-ci.clj
         '[java.util.concurrent Callable Executors Future ScheduledExecutorService TimeUnit])
 
 (defn run-file [^ScheduledExecutorService watchdog file]
-  (let [started (System/nanoTime)
+  (let [worker (Thread/currentThread)
+        started (System/nanoTime)
         deadline (.schedule watchdog
                             ^Runnable (fn []
                                         (.println System/out (str file " TIMEOUT (60 s)"))
+                                        (doseq [frame (.getStackTrace worker)]
+                                          (.println System/err (str "  at " frame)))
                                         (.flush System/out)
                                         (.halt (Runtime/getRuntime) 124))
                             60 TimeUnit/SECONDS)
@@ -59,7 +62,7 @@ if ((${#files[@]} == 0)); then
   exit 1
 fi
 
-exec java -Xmx512m -XX:ActiveProcessorCount=2 -cp "$classpath" \
+exec java -Xmx1g -XX:ActiveProcessorCount=4 -cp "$classpath" \
   clojure.main /opt/run-ci.clj "${files[@]}"
 BASH
 
