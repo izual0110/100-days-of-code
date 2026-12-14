@@ -41,11 +41,17 @@ COPY <<'CLOJURE' /opt/run-ci.clj
 
 (let [workers (Executors/newFixedThreadPool 10)
       watchdog (Executors/newSingleThreadScheduledExecutor)
+      require-library clojure.core/require
+      require-lock (Object.)
       passed? (try
-                (let [tasks (mapv (fn [file]
-                                    (.submit workers ^Callable #(run-file watchdog file)))
-                                  *command-line-args*)]
-                  (every? true? (mapv (fn [^Future task] (.get task)) tasks)))
+                ;; Clojure files can require the same dependency concurrently.
+                (with-redefs [clojure.core/require (fn [& args]
+                                                     (locking require-lock
+                                                       (apply require-library args)))]
+                  (let [tasks (mapv (fn [file]
+                                      (.submit workers ^Callable #(run-file watchdog file)))
+                                    *command-line-args*)]
+                    (every? true? (mapv (fn [^Future task] (.get task)) tasks))))
                 (finally
                   (.shutdownNow workers)
                   (.shutdownNow watchdog)
