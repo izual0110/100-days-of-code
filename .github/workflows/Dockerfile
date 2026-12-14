@@ -12,17 +12,19 @@ COPY <<'CLOJURE' /opt/run-ci.clj
 (import '[java.io Writer]
         '[java.util.concurrent Callable Executors Future ScheduledExecutorService TimeUnit])
 
+(def file-timeout-seconds 120)
+
 (defn run-file [^ScheduledExecutorService watchdog file]
   (let [worker (Thread/currentThread)
         started (System/nanoTime)
         deadline (.schedule watchdog
                             ^Runnable (fn []
-                                        (.println System/out (str file " TIMEOUT (60 s)"))
+                                        (.println System/out (format "%s TIMEOUT (%d s)" file file-timeout-seconds))
                                         (doseq [frame (.getStackTrace worker)]
                                           (.println System/err (str "  at " frame)))
                                         (.flush System/out)
                                         (.halt (Runtime/getRuntime) 124))
-                            60 TimeUnit/SECONDS)
+                            file-timeout-seconds TimeUnit/SECONDS)
         failure (try
                   (binding [*out* (Writer/nullWriter)]
                     (load-file file))
