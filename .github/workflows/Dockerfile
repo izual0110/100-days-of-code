@@ -8,6 +8,58 @@ RUN clojure -Srepro -Sdeps '{:mvn/local-repo "/opt/m2"}' -A:repl -Spath > /opt/c
 COPY src/ src/
 COPY resources/ resources/
 
+COPY <<'CLOJURE' /opt/run-ci.clj
+(import '[java.io Writer]
+        '[java.util.concurrent Callable Executors Future ScheduledExecutorService TimeUnit])
+
+(def file-timeout-seconds 120)
+
+(defn run-file [^ScheduledExecutorService watchdog file]
+  (let [worker (Thread/currentThread)
+        started (System/nanoTime)
+        deadline (.schedule watchdog
+                            ^Runnable (fn []
+                                        (.println System/out (format "%s TIMEOUT (%d s)" file file-timeout-seconds))
+                                        (doseq [frame (.getStackTrace worker)]
+                                          (.println System/err (str "  at " frame)))
+                                        (.flush System/out)
+                                        (.halt (Runtime/getRuntime) 124))
+                            file-timeout-seconds TimeUnit/SECONDS)
+        failure (try
+                  (binding [*out* (Writer/nullWriter)]
+                    (load-file file))
+                  nil
+                  (catch Throwable error
+                    error)
+                  (finally
+                    (.cancel deadline false)))
+        elapsed (/ (- (System/nanoTime) started) 1e9)]
+    (.println System/out (format "%s %s (%.3f s)" file (if failure "ERROR" "OK") elapsed))
+    (when failure
+      (.printStackTrace ^Throwable failure System/err))
+    (nil? failure)))
+
+(let [workers (Executors/newFixedThreadPool 10)
+      watchdog (Executors/newSingleThreadScheduledExecutor)
+      require-library clojure.core/require
+      require-lock (Object.)
+      passed? (try
+                ;; Clojure files can require the same dependency concurrently.
+                (with-redefs [clojure.core/require (fn [& args]
+                                                     (locking require-lock
+                                                       (apply require-library args)))]
+                  (let [tasks (mapv (fn [file]
+                                      (.submit workers ^Callable #(run-file watchdog file)))
+                                    *command-line-args*)]
+                    (every? true? (mapv (fn [^Future task] (.get task)) tasks))))
+                (finally
+                  (.shutdownNow workers)
+                  (.shutdownNow watchdog)
+                  (shutdown-agents)))]
+  (when-not passed?
+    (System/exit 1)))
+CLOJURE
+
 COPY <<'BASH' /opt/run-ci
 set -eu
 shopt -s globstar nullglob
@@ -18,25 +70,8 @@ if ((${#files[@]} == 0)); then
   exit 1
 fi
 
-TIMEFORMAT='Wall time: %3R s'
-failed=0
-for file in "${files[@]}"; do
-  printf '\n%s\n' "$file"
-  if time timeout -k 2s 60s env CI_FILE="$file" \
-      java -Xmx512m -XX:ActiveProcessorCount=2 -cp "$classpath" clojure.main \
-      -e '(try (load-file (System/getenv "CI_FILE")) nil (finally (shutdown-agents)))' >/dev/null; then
-    echo OK
-  else
-    status=$?
-    if ((status == 124)); then
-      echo TIMEOUT
-    else
-      echo "ERROR ($status)"
-    fi
-    failed=1
-  fi
-done
-exit "$failed"
+exec java -Xmx1g -XX:ActiveProcessorCount=4 -cp "$classpath" \
+  clojure.main /opt/run-ci.clj "${files[@]}"
 BASH
 
 USER 10001:10001

@@ -13,10 +13,19 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
       - name: Build runner
-        run: docker build -f .github/workflows/Dockerfile -t clojure-ci .
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: .github/workflows/Dockerfile
+          tags: clojure-ci
+          load: true
+          cache-from: type=gha,scope=clojure-ci
+          cache-to: type=gha,scope=clojure-ci,ignore-error=true
       - name: Run and time each file
         run: |
           docker run --rm --init --network=none --read-only \
             --tmpfs /tmp:rw,nosuid,nodev,size=64m --cap-drop=ALL \
-            --security-opt=no-new-privileges --cpus=2 --memory=1g --pids-limit=128 clojure-ci
+            --security-opt=no-new-privileges --cpus=4 --memory=2g --pids-limit=128 clojure-ci
