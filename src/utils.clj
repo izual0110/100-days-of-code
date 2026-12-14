@@ -68,3 +68,17 @@
              :when (contains? f c)] [x' y'])))
 
 (assert (= [[1 0] [1 2] [0 1] [2 1]]  (find-neighbours [[1 1 1] [1 5 1] [1 2 1]] [1 1] #{1 2})))
+
+
+(defn merge-ranges [ranges]
+  (let [r (sort-by first ranges)]
+    (reduce (fn [acc [a b]]
+              (let [l (last acc)]
+                (if (and (some? l) (>= (inc (second l)) a))
+                  (assoc acc (dec (count acc)) [(first l) (max (second l) b)])
+                  (conj acc [a b])))) [] r)))
+
+(assert (= [[1 11]] (merge-ranges [[2 10] [1 2] [10 11]])))
+(assert (= [[1 4]] (merge-ranges [[1 2] [3 4]])))
+(assert (= [[1 2] [4 5]] (merge-ranges [[1 2] [4 5]])))
+(assert (= [[1 10]] (merge-ranges [[1 10] [3 5]])))
