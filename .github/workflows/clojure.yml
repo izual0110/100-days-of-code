@@ -28,4 +28,4 @@ jobs:
         run: |
           docker run --rm --init --network=none --read-only \
             --tmpfs /tmp:rw,nosuid,nodev,size=64m --cap-drop=ALL \
-            --security-opt=no-new-privileges --cpus=2 --memory=1g --pids-limit=128 clojure-ci
+            --security-opt=no-new-privileges --cpus=4 --memory=2g --pids-limit=128 clojure-ci
