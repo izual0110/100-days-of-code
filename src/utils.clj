@@ -73,7 +73,7 @@
 (defn merge-ranges [ranges]
   (let [r (sort-by first ranges)]
     (reduce (fn [acc [a b]]
-              (let [l (last acc)]
+              (let [l (peek acc)]
                 (if (and (some? l) (>= (inc (second l)) a))
                   (assoc acc (dec (count acc)) [(first l) (max (second l) b)])
                   (conj acc [a b])))) [] r)))

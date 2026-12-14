@@ -3,7 +3,6 @@
             [utils :as u :refer [to-long]]
             [clj-async-profiler.core :as prof]))
 
-
 (def test-instructions (str/split (slurp "resources/aoc2026/11t.txt") #"\n"))
 (def instructions (str/split (slurp "resources/aoc2026/11.txt") #"\n"))
 
@@ -46,16 +45,16 @@
                [[rl rr]]) 
              (filterv (fn [[l r]] (<= l r))))))))
 
-(->> test-instructions
-     reverse
-     (map str->reverse-fn)
-     (reduce (fn [acc f] (mapcat f acc)) [[2026 2026]])
-     (map (fn [[l r]] (inc (- r l))))
-     (reduce + 0))
+(assert (= 40 (->> test-instructions
+                   reverse
+                   (map str->reverse-fn)
+                   (reduce (fn [acc f] (mapcat f acc)) [[2026 2026]])
+                   (map (fn [[l r]] (inc (- r l))))
+                   (reduce + 0))))
 
-(->> instructions
-     reverse
-     (map str->reverse-fn)
-     (reduce (fn [acc f] (u/merge-ranges (mapcat f acc))) [[2026 2026]])
-     (map (fn [[l r]] (inc (- r l))))
-     (reduce + 0))
+(assert (= 151371638198060 (->> instructions
+                                reverse
+                                (map str->reverse-fn)
+                                (reduce (fn [acc f] (u/merge-ranges (mapcat f acc))) [[2026 2026]])
+                                (map (fn [[l r]] (inc (- r l))))
+                                (reduce + 0))))
