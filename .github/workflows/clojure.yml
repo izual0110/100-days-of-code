@@ -28,4 +28,5 @@ jobs:
         run: |
           docker run --rm --init --network=none --read-only \
             --tmpfs /tmp:rw,nosuid,nodev,size=64m --cap-drop=ALL \
+            --tmpfs /tmp/clj-async-profiler:rw,exec,nosuid,nodev,size=16m \
             --security-opt=no-new-privileges --cpus=4 --memory=2g --pids-limit=128 clojure-ci
