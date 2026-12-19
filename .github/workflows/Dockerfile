@@ -70,7 +70,8 @@ if ((${#files[@]} == 0)); then
   exit 1
 fi
 
-exec java -Xmx1g -XX:ActiveProcessorCount=4 -cp "$classpath" \
+exec java -Xmx1g -XX:ActiveProcessorCount=4 \
+  -Djdk.attach.allowAttachSelf=true -cp "$classpath" \
   clojure.main /opt/run-ci.clj "${files[@]}"
 BASH
 
