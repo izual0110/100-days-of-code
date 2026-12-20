@@ -91,7 +91,7 @@
      (prof/start)
      (time (do ~@body))
      (finally
-       (prof/stop)
+       (println (prof/stop))
        (println "stop profiling"))))
 
 
