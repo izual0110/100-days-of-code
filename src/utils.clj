@@ -85,8 +85,9 @@
 (assert (= [[1 2] [4 5]] (merge-ranges [[1 2] [4 5]])))
 (assert (= [[1 10]] (merge-ranges [[1 10] [3 5]])))
 
-(defmacro perf [& body]
+(defmacro perf [warmup & body]
   `(try
+     (dotimes [_# ~warmup] ~@body)
      (println "start profiling")
      (prof/start)
      (time (do ~@body))
@@ -95,4 +96,4 @@
        (println "stop profiling"))))
 
 
-(assert (= 6 (perf (+ 1 2 3))))
+(assert (= 6 (perf 10 (+ 1 2 3))))
